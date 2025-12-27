@@ -73,10 +73,40 @@ def main():
 if __name__ == '__main__':
     print('เลือกโหมด:')
     print('1) CLI (เดิม)')
-    print('2) GUI (หน้าต่าง)')
-    choice = input('เลือก (1-2, default 2): ').strip() or '2'
+    print('2) GUI แบบเดิม (PySide6)')
+    print('3) GUI แบบ Tkinter')
+    print('4) GUI แบบใหม่ (Modern Sidebar - YouTube + TikTok)')
+    choice = input('เลือก (1-4, default 4): ').strip() or '4'
+    
     if choice == '1':
         main()
+    elif choice == '2':
+        try:
+            from uploader_app import YouTubeUploaderApp
+            from PySide6.QtWidgets import QApplication
+            app = QApplication(sys.argv)
+            window = YouTubeUploaderApp()
+            window.show()
+            sys.exit(app.exec())
+        except Exception as e:
+            print(f"✗ ไม่สามารถเปิด GUI: {e}")
+            main()
+    elif choice == '3':
+        try:
+            from uploader_app_tkinter import YouTubeUploaderTkApp
+            root = YouTubeUploaderTkApp()
+            root.mainloop()
+        except Exception as e:
+            print(f"✗ ไม่สามารถเปิด GUI: {e}")
+            main()
+    elif choice == '4':
+        try:
+            from uploader_app_modern import main as modern_main
+            modern_main()
+        except Exception as e:
+            print(f"✗ ไม่สามารถเปิด Modern GUI: {e}")
+            print("กรุณาติดตั้ง: pip install PySide6")
+            main()
     else:
         if ui:
             ui.run()

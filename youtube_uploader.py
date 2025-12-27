@@ -36,6 +36,7 @@ class YouTubeUploader:
     def __init__(self, credentials_file='credentials.json'):
         self.credentials_file = credentials_file
         self.youtube = None
+        self.authenticated = False
         self.authenticate()
     
     def validate_shorts_requirements(self, video_file):
@@ -124,29 +125,47 @@ class YouTubeUploader:
     
     def authenticate(self):
         """ตรวจสอบสิทธิ์และสร้างการเชื่อมต่อ YouTube"""
-        creds = None
-        
-        # โหลด token ที่เก็บไว้
-        if os.path.exists('token.pickle'):
-            with open('token.pickle', 'rb') as token:
-                creds = pickle.load(token)
-        
-        # หากไม่มี token หรือหมดอายุ ให้สร้างใหม่
-        if not creds or not creds.valid:
-            if creds and creds.expired and creds.refresh_token:
-                creds.refresh(Request())
-            else:
-                flow = InstalledAppFlow.from_client_secrets_file(
-                    self.credentials_file, SCOPES)
-                creds = flow.run_local_server(port=0)
+        try:
+            creds = None
             
-            # บันทึก token สำหรับการใช้งานครั้งต่อไป
-            with open('token.pickle', 'wb') as token:
-                pickle.dump(creds, token)
-        
-        self.youtube = googleapiclient.discovery.build(
-            'youtube', 'v3', credentials=creds)
-        print("✓ ตรวจสอบสิทธิ์สำเร็จ")
+            # โหลด token ที่เก็บไว้
+            if os.path.exists('token.pickle'):
+                with open('token.pickle', 'rb') as token:
+                    creds = pickle.load(token)
+            
+            # หากไม่มี token หรือหมดอายุ ให้สร้างใหม่
+            if not creds or not creds.valid:
+                if creds and creds.expired and creds.refresh_token:
+                    creds.refresh(Request())
+                else:
+                    flow = InstalledAppFlow.from_client_secrets_file(
+                        self.credentials_file, SCOPES)
+                    creds = flow.run_local_server(port=0)
+                
+                # บันทึก token สำหรับการใช้งานครั้งต่อไป
+                with open('token.pickle', 'wb') as token:
+                    pickle.dump(creds, token)
+            
+            self.youtube = googleapiclient.discovery.build(
+                'youtube', 'v3', credentials=creds)
+            self.authenticated = True
+            print("✓ ตรวจสอบสิทธิ์สำเร็จ")
+        except Exception as e:
+            print(f"✗ ไม่สามารถเข้าสู่ระบบ: {e}")
+            self.authenticated = False
+    
+    def logout(self) -> bool:
+        """ออกจากระบบและลบ token"""
+        try:
+            if os.path.exists('token.pickle'):
+                os.remove('token.pickle')
+            self.authenticated = False
+            self.youtube = None
+            print("✓ ออกจากระบบสำเร็จ")
+            return True
+        except Exception as e:
+            print(f"✗ ไม่สามารถออกจากระบบ: {e}")
+            return False
     
     def upload_video(self, video_file, title, description="", tags=[], category_id="22", privacy_status='unlisted', is_short=False):
         """
