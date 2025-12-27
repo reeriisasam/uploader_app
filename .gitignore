@@ -58,6 +58,8 @@ Thumbs.db
 
 # Credentials and secrets
 credentials.json
+credentials.json
+token.pickle
 
 # Logs and temporary files
 *.log
